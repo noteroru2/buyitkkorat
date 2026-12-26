@@ -156,6 +156,7 @@ const enabled = ANALYTICS.enabled;
       function (event) {
         var target = event.target;
         if (!(target instanceof Element)) return;
+        if (window.rc51IsLine?.(target.closest("a[href]"))) return;
         var el = target.closest("[data-event]");
         if (!el) return;
         var name = el.getAttribute("data-event");

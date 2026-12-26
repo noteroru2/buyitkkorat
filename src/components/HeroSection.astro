@@ -9,6 +9,7 @@ interface Props {
   lead: string;
   visual: PageVisualAsset;
   showPhone?: boolean;
+  lineLabel?: string;
 }
 
 const {
@@ -16,6 +17,7 @@ const {
   lead,
   visual,
   showPhone = true,
+  lineLabel = "ส่งรูปประเมินทาง LINE",
 } = Astro.props;
 ---
 
@@ -33,7 +35,7 @@ const {
       </ul>
 
       <div class="cta-row hero__actions">
-        <PrimaryLineCTA label="ส่งรูปประเมินทาง LINE" event="hero_line_click" />
+        <PrimaryLineCTA label={lineLabel} event="hero_line_click" />
         {
           showPhone && (
             <a class="btn btn--phone" href={`tel:${SITE.phoneTel}`} data-event="phone_click" data-cta="hero_phone">

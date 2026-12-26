@@ -48,14 +48,16 @@ export default async function handler(req, res) {
     const body = JSON.stringify({ ...data, id: crypto.randomUUID() });
     const url = 'https://amphon-rc53-' + stage + '.amphon-ai-ops-sandbox.workers.dev/v1/click';
     let delivered = false;
-    for (let attempt = 0; attempt < 2; attempt++) {
+    for (let attempt = 0; attempt < 3; attempt++) {
+      // Bounded backoff. A lost acknowledgement must never create another click ID.
+      if (attempt) await new Promise(resolve=>setTimeout(resolve,attempt*150+Math.floor(Math.random()*75)));
       try {
         const response = await fetch(url, {
           method: 'POST', redirect: 'error', signal: AbortSignal.timeout(1200),
           headers: { authorization: 'Bearer ' + key, 'content-type': 'application/json' }, body
         });
         if (response.status === 204) { delivered = true; break; }
-        if (response.status < 500) break;
+        if (response.status < 500 && response.status !== 408) break;
       } catch { /* Retry with the same event ID. */ }
     }
     if (!delivered) console.warn('RC53 delivery failed', fields.site);

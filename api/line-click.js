@@ -39,6 +39,22 @@ export default async function handler(req, res) {
     if (!allowed.split(' ').includes(b[key])) return res.status(400).end();
     data[key] = b[key];
   }
+  if (req.query?.rc62 !== undefined) {
+    // Fail closed: never fall through to RC51 analytics or production conversion storage.
+    const token=process.env.VERCEL_OIDC_TOKEN;
+    const sha=process.env.VERCEL_GIT_COMMIT_SHA;
+    if (req.query.rc62!=='1'||process.env.VERCEL_ENV!=='preview'||process.env.VERCEL_GIT_COMMIT_REF!=='codex/rc62-e2e'||
+        !token||!(/^[0-9a-f]{40}$/.test(sha||''))||data.page_type!=='home'||data.page_path!=='/')return res.status(403).end();
+    const body=JSON.stringify({site:fields.site,device:data.device_context,placement:data.cta_location,sha,kind:req.rc62Build===true?'build':'hosted'});
+    try{
+      const r=await fetch('https://amphon-rc53-preview.amphon-ai-ops-sandbox.workers.dev/v1/verify',{
+        method:'POST',redirect:'error',signal:AbortSignal.timeout(9000),
+        headers:{authorization:'Bearer '+token,'content-type':'application/json'},body
+      });
+      if(r.status===204){res.setHeader('X-RC62','stored');return res.status(204).end()}
+    }catch{}
+    return res.status(503).end();
+  }
   console.info('RC51 ' + JSON.stringify({ ...data, environment: process.env.VERCEL_ENV || 'local', at: new Date().toISOString() }));
   // No browser headers, cookies, referrer or source IP forwarded.
   const stage = process.env.VERCEL_ENV;

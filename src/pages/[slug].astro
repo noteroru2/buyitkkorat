@@ -1,4 +1,5 @@
 ---
+import SellerGuide from '../components/SellerGuide.astro';
 import { getCollection, render } from "astro:content";
 import ServicePageLayout from "../layouts/ServicePageLayout.astro";
 import { absoluteUrl } from "../utils/seo";
@@ -86,5 +87,6 @@ const schema = buildGraph([
   coverVisual={pageVisuals.cover}
   ctaVisual={pageVisuals.cta}
 >
+  {path === '/รับซื้อ-playstation-โคราช' && <SellerGuide />}
   <Content />
 </ServicePageLayout>

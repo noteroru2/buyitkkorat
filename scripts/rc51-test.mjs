@@ -65,15 +65,16 @@ const logs=[];
 const original=console.info;
 try {
   console.info=x=>logs.push(x);
-  const send=(b,method='POST',origin='same-origin')=>{
+  delete process.env.RC53_WRITE_KEY;
+  const send=async (b,method='POST',origin='same-origin')=>{
     const res={setHeader(){},status(n){this.code=n;return this},end(){}};
-    handler({method,headers:{'content-type':'application/json','sec-fetch-site':origin},body:b},res);
+    await handler({method,headers:{'content-type':'application/json','sec-fetch-site':origin},body:b},res);
     return res.code;
   };
-  assert.equal(send(body),204);
-  assert.equal(send(body,'GET'),405);
-  assert.equal(send(body,'POST','cross-site'),403);
-  for(const b of [null,{...body,site:'unknown'},{...body,message:'PRIVATE'},{...body,page_path:'/123456789'},{...body,page_path:'/foo?secret'},{...body,cta_location:'free text'}]) assert.equal(send(b),400);
+  assert.equal(await send(body),204);
+  assert.equal(await send(body,'GET'),405);
+  assert.equal(await send(body,'POST','cross-site'),403);
+  for(const b of [null,{...body,site:'unknown'},{...body,message:'PRIVATE'},{...body,page_path:'/123456789'},{...body,page_path:'/foo?secret'},{...body,cta_location:'free text'}]) assert.equal(await send(b),400);
   assert.equal(logs.length,1);
   assert.equal(JSON.parse(logs[0].slice(5)).event,'line_click');
 } finally { console.info=original }

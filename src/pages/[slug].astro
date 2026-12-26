@@ -1,4 +1,5 @@
 ---
+import IntakeTip from '../components/IntakeTip.astro';
 import SellerGuide from '../components/SellerGuide.astro';
 import { getCollection, render } from "astro:content";
 import ServicePageLayout from "../layouts/ServicePageLayout.astro";
@@ -11,8 +12,16 @@ import { getRuntimeBreadcrumbs, getRuntimeDiscoveryLinks, getRuntimeRelatedLinks
 
 const K1_SERVICE_SEO_OVERRIDES = {
   "รับซื้อกล้อง-โคราช": {
-    title: "รับซื้อกล้อง โคราช | Canon Sony Fuji Nikon กล้องมือสอง",
-    description: "ขายกล้อง DSLR หรือ Mirrorless ในโคราช ส่งรุ่น รูปสภาพ Shutter Count เลนส์และอุปกรณ์เพื่อประเมินเบื้องต้น นัดรับตามคิวหรือจัดส่งได้",
+    title: "รับซื้อกล้อง โคราช | ประเมินบอดี้และเลนส์มือสอง",
+    description: "ขายกล้อง Mirrorless หรือ DSLR ในโคราช ส่งรูปบอดี้ รุ่นเลนส์ ตำหนิ และจำนวนชัตเตอร์ถ้าทราบ แจ้งว่าขายแยกหรือยกชุดเพื่อประเมินผ่าน LINE",
+  },
+  "รับซื้อเครื่องปริ้น-โคราช": {
+    title: "รับซื้อเครื่องปริ้น โคราช | เครื่องพิมพ์เลเซอร์และอิงค์เจ็ต",
+    description: "ประเมินเครื่องปริ้นมือสองในโคราชจากรุ่น สภาพการดึงกระดาษ และตัวอย่างงานพิมพ์ ถ้าพิมพ์ไม่ได้ ส่งรูปหน้าจอแจ้งเตือนแทนได้",
+  },
+  "รับซื้ออุปกรณ์คอมพิวเตอร์-โคราช": {
+    title: "รับซื้ออุปกรณ์คอม โคราช | ประเมิน CPU แรม เมนบอร์ด",
+    description: "ขายอะไหล่คอมในโคราช แยกรุ่น CPU เมนบอร์ด แรม และการ์ดจอ ระบุชิ้นที่ขายพร้อมผลทดสอบ เพื่อประเมินเป็นชิ้นหรือทั้งชุด",
   },
   "รับซื้อลำโพง-โคราช": {
     title: "รับซื้อลำโพง โคราช | JBL Bose Sony Marshall มือสอง",
@@ -88,5 +97,6 @@ const schema = buildGraph([
   ctaVisual={pageVisuals.cta}
 >
   {path === '/รับซื้อ-playstation-โคราช' && <SellerGuide />}
+  <IntakeTip path={path} />
   <Content />
 </ServicePageLayout>

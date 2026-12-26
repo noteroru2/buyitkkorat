@@ -53,9 +53,12 @@ assert.equal(body.cta_location,'sticky');
 assert.equal(body.device_context,'mobile');
 assert.doesNotMatch(opts.body,/PRIVATE|buyhub@|line\.me|lin\.ee|message/);
 clock+=410;
+window.location={origin:'https://buyitkorat-git-codex-rc53-cent-d71605-amphons-projects-bb1ec3bf.vercel.app'};
 window.gtag=undefined;
 click();
 assert.equal(posts.length,2);
+assert.equal(posts[1][1].credentials,'same-origin');
+assert.equal(posts[1][1].redirect,'error');
 assert.equal(events.length+tags.length,2);
 assert.equal(events.at(-1).event,'line_click');
 ctx.fetch=()=>{throw Error('offline')};
@@ -65,15 +68,16 @@ const logs=[];
 const original=console.info;
 try {
   console.info=x=>logs.push(x);
-  const send=(b,method='POST',origin='same-origin')=>{
+  delete process.env.RC53_WRITE_KEY;
+  const send=async (b,method='POST',origin='same-origin')=>{
     const res={setHeader(){},status(n){this.code=n;return this},end(){}};
-    handler({method,headers:{'content-type':'application/json','sec-fetch-site':origin},body:b},res);
+    await handler({method,headers:{'content-type':'application/json','sec-fetch-site':origin},body:b},res);
     return res.code;
   };
-  assert.equal(send(body),204);
-  assert.equal(send(body,'GET'),405);
-  assert.equal(send(body,'POST','cross-site'),403);
-  for(const b of [null,{...body,site:'unknown'},{...body,message:'PRIVATE'},{...body,page_path:'/123456789'},{...body,page_path:'/foo?secret'},{...body,cta_location:'free text'}]) assert.equal(send(b),400);
+  assert.equal(await send(body),204);
+  assert.equal(await send(body,'GET'),405);
+  assert.equal(await send(body,'POST','cross-site'),403);
+  for(const b of [null,{...body,site:'unknown'},{...body,message:'PRIVATE'},{...body,page_path:'/123456789'},{...body,page_path:'/foo?secret'},{...body,cta_location:'free text'}]) assert.equal(await send(b),400);
   assert.equal(logs.length,1);
   assert.equal(JSON.parse(logs[0].slice(5)).event,'line_click');
 } finally { console.info=original }

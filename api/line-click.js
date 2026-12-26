@@ -8,7 +8,7 @@ const fields = {
   site: 'korat'
 };
 
-export default function handler(req, res) {
+export default async function handler(req, res) {
   res.setHeader('Cache-Control', 'no-store');
   if (req.method !== 'POST') return res.status(405).end();
   if (req.headers['sec-fetch-site'] !== 'same-origin' || req.headers['sec-gpc'] === '1' || req.headers.dnt === '1')
@@ -24,5 +24,25 @@ export default function handler(req, res) {
     data[key] = b[key];
   }
   console.info('RC51 ' + JSON.stringify({ ...data, environment: process.env.VERCEL_ENV || 'local', at: new Date().toISOString() }));
+  // No browser headers, cookies, referrer or source IP forwarded.
+  const stage = process.env.VERCEL_ENV;
+  const key = process.env.RC53_WRITE_KEY;
+  if (['preview','production'].includes(stage) && process.env.RC53_STAGE === stage &&
+      /^[a-f0-9]{64}$/.test(key || '')) {
+    const body = JSON.stringify({ ...data, id: crypto.randomUUID() });
+    const url = 'https://amphon-rc53-' + stage + '.amphon-ai-ops-sandbox.workers.dev/v1/click';
+    let delivered = false;
+    for (let attempt = 0; attempt < 2; attempt++) {
+      try {
+        const response = await fetch(url, {
+          method: 'POST', redirect: 'error', signal: AbortSignal.timeout(1200),
+          headers: { authorization: 'Bearer ' + key, 'content-type': 'application/json' }, body
+        });
+        if (response.status === 204) { delivered = true; break; }
+        if (response.status < 500) break;
+      } catch { /* Retry with the same event ID. */ }
+    }
+    if (!delivered) console.warn('RC53 delivery failed', fields.site);
+  }
   return res.status(204).end();
 }

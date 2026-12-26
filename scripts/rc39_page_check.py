@@ -15,10 +15,11 @@ from urllib.parse import unquote, urljoin, urlsplit
 BASE = 'b666d4b146aeeb1095ff0b2e89a3a5183eb0c64d'
 PAGE = 'https://รับซื้อไอทีโคราช.com/รับซื้อ-playstation-โคราช'
 SEO = 'src/components/SeoHead.astro'
-BLOBS = {'src/components/SellerGuide.astro': '0281ab13dc5e8d9f769324341d19d55e16ec0284',
+BLOBS = {'src/components/IntakeTip.astro': '724d2d346d7bf49e3acdacf8ea7571b89ba3dc67',
+ 'src/components/SellerGuide.astro': '0281ab13dc5e8d9f769324341d19d55e16ec0284',
  'package.json': '898e65948ab0f57f49920763dff87a1bab139158',
  'src/components/SeoHead.astro': '4ee70bab428806d79f5bc7d82145cb14bcf2e760',
- 'src/pages/[slug].astro': 'd7e383b339e22913e4be8b49f38b14c11c9777c8',
+ 'src/pages/[slug].astro': '2281406b41658138ca19573e9b6c5422595e5170',
  'src/utils/seo.ts': 'dcf737a4395e841a469f1c4ec6bc32ab9a933e58'}
 
 

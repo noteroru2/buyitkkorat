@@ -1,0 +1,23 @@
+import handler from '../api/line-click.js';
+import assert from 'node:assert/strict';
+import {randomBytes} from 'node:crypto';
+const key=randomBytes(32).toString('hex');
+const go=()=>handler({method:'GET',query:{health:'1'}},{setHeader(){},status(n){this.code=n;return this},end(){return this.code}});
+Object.assign(process.env,{RC53_STAGE:'preview',VERCEL_ENV:'preview',RC53_WRITE_KEY:key});
+let calls=0;
+globalThis.fetch=async (url,opts)=>{
+ calls++;
+ assert.equal(url,'https://amphon-rc53-preview.amphon-ai-ops-sandbox.workers.dev/v1/probe?site=korat');
+ assert.deepEqual(opts.headers,{authorization:'Bearer '+key});
+ assert.equal(opts.body,undefined);
+ return new Response(null,{status:204,headers:{'x-rc57-stage':'preview'}});
+};
+assert.equal(await go(),200);
+process.env.RC53_STAGE='production';
+assert.equal(await go(),503);assert.equal(calls,1);
+process.env.RC53_STAGE='preview';
+globalThis.fetch=async()=>new Response(null,{status:401});
+assert.equal(await go(),503);
+globalThis.fetch=async()=>{throw Error('timeout')};
+assert.equal(await go(),503);
+console.log('RC57 probe PASS');

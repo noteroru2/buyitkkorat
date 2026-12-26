@@ -1,0 +1,80 @@
+import assert from 'node:assert/strict';
+import vm from 'node:vm';
+import { readFileSync } from 'node:fs';
+import handler from '../api/line-click.js';
+const read = p => readFileSync(new URL('../'+p,import.meta.url),'utf8');
+const script = read('public/rc51-line.js');
+const layout = read('src/layouts/BaseLayout.astro');
+const site = 'korat';
+assert.equal(layout.split('src="/rc51-line.js"').length, 2);
+assert.ok(layout.includes('data-site="'+site+'"'));
+assert.ok(layout.includes('data-page={Astro.url.pathname}'));
+const good = site==='camera' ? 'https://lin.ee/jItlaqF' : 'https://line.me/R/ti/p/%40buyhub';
+const page = site==='camera'?'/models/sony-a6400/':'/รับซื้อ-ipad/';
+const posts=[], events=[], tags=[], listeners=[];
+let clock=1000;
+const window={ dataLayer:events, gtag:(...x)=>tags.push(x),dispatchEvent(){} };
+const ctx=vm.createContext({window,URL,CustomEvent:class{},navigator:{},performance:{now:()=>clock},
+  document:{currentScript:{dataset:{site,page:encodeURI(page)}},addEventListener:(type,fn)=>listeners.push(fn)},
+  matchMedia:()=>({matches:true}),fetch:async (url,opts)=>posts.push([url,opts])});
+vm.runInContext(script,ctx);
+vm.runInContext(script,ctx);
+assert.equal(listeners.length,1);
+const anchor={href:good+'?message=PRIVATE#sample',dataset:{ctaLocation:'mobile_sticky'},closest:()=>null};
+const click=(el=anchor,isTrusted=true)=>listeners[0]({target:{closest:()=>el},isTrusted,button:0});
+if(site==='korat'){
+  click();
+  assert.equal(posts.length,0);
+  window.__WINNER_CONSENT__={analytics:true};
+}
+for(const href of ['tel:123','https://line.me.evil.invalid/R/ti/p/@buyhub','https://lin.ee/other','https://line.me/R/ti/p/@other','https://line.me/%ZZ','javascript:invalid']) click({...anchor,href});
+click(null);
+click(anchor,false);
+ctx.navigator.globalPrivacyControl=true;
+click();
+ctx.navigator.globalPrivacyControl=false;
+ctx.navigator.doNotTrack='1';
+click();
+ctx.navigator.doNotTrack='0';
+assert.equal(posts.length,0);
+click(); click();
+assert.equal(posts.length,1);
+assert.equal(events.length+tags.length,1);
+assert.equal(events[0]?.event||tags[0][1],'line_click');
+const [url,opts]=posts[0];
+assert.equal(url.replace(/\/$/,''),'/api/line-click');
+assert.equal(opts.credentials,'omit');
+assert.equal(opts.referrerPolicy,'no-referrer');
+assert.equal(opts.keepalive,true);
+const body=JSON.parse(opts.body);
+assert.equal(body.page_path,page);
+assert.equal(body.product_group,site==='camera'?'camera':'tablet');
+assert.equal(body.cta_location,'sticky');
+assert.equal(body.device_context,'mobile');
+assert.doesNotMatch(opts.body,/PRIVATE|buyhub@|line\.me|lin\.ee|message/);
+clock+=410;
+window.gtag=undefined;
+click();
+assert.equal(posts.length,2);
+assert.equal(events.length+tags.length,2);
+assert.equal(events.at(-1).event,'line_click');
+ctx.fetch=()=>{throw Error('offline')};
+click({...anchor,dataset:{ctaLocation:'hero'}});
+assert.equal(events.at(-1).cta_location,'hero');
+const logs=[];
+const original=console.info;
+try {
+  console.info=x=>logs.push(x);
+  const send=(b,method='POST',origin='same-origin')=>{
+    const res={setHeader(){},status(n){this.code=n;return this},end(){}};
+    handler({method,headers:{'content-type':'application/json','sec-fetch-site':origin},body:b},res);
+    return res.code;
+  };
+  assert.equal(send(body),204);
+  assert.equal(send(body,'GET'),405);
+  assert.equal(send(body,'POST','cross-site'),403);
+  for(const b of [null,{...body,site:'unknown'},{...body,message:'PRIVATE'},{...body,page_path:'/123456789'},{...body,page_path:'/foo?secret'},{...body,cta_location:'free text'}]) assert.equal(send(b),400);
+  assert.equal(logs.length,1);
+  assert.equal(JSON.parse(logs[0].slice(5)).event,'line_click');
+} finally { console.info=original }
+console.log(site,'RC51 PASS');

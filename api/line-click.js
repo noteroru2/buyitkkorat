@@ -10,6 +10,22 @@ const fields = {
 
 export default async function handler(req, res) {
   res.setHeader('Cache-Control', 'no-store');
+  // Explicit diagnostic only. Never construct or log a conversion.
+  if (req.method === 'GET' && req.query?.health === '1') {
+    res.setHeader('X-Robots-Tag','noindex, nofollow');
+    const stage=process.env.VERCEL_ENV, key=process.env.RC53_WRITE_KEY;
+    if (!['preview','production'].includes(stage) || process.env.RC53_STAGE !== stage ||
+        !/^[a-f0-9]{64}$/.test(key || '')) return res.status(503).end('unavailable');
+    try {
+      const check=await fetch('https://amphon-rc53-'+stage+
+        '.amphon-ai-ops-sandbox.workers.dev/v1/probe?site='+fields.site, {
+        headers:{authorization:'Bearer '+key},redirect:'error',signal:AbortSignal.timeout(3000)
+      });
+      if (check.status===204 && check.headers.get('x-rc57-stage')===stage)
+        return res.status(200).end('ok');
+    } catch { /* Return no upstream details. */ }
+    return res.status(503).end('unavailable');
+  }
   if (req.method !== 'POST') return res.status(405).end();
   if (req.headers['sec-fetch-site'] !== 'same-origin' || req.headers['sec-gpc'] === '1' || req.headers.dnt === '1')
     return res.status(403).end();

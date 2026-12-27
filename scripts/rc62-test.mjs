@@ -13,6 +13,7 @@ globalThis.fetch=async (url,o)=>{
  calls++;return {status:204};
 };
 assert.equal(await go(),204);
+process.env.VERCEL_GIT_COMMIT_REF='main';assert.equal(await go(),403);process.env.VERCEL_GIT_COMMIT_REF='codex/rc62-e2e';
 headers.dnt='1';assert.equal(await go(),403);delete headers.dnt;
 delete headers['x-vercel-oidc-token'];assert.equal(await go(),424);
 process.env.VERCEL_ENV='production';assert.equal(await go(),403);assert.equal(calls,1);

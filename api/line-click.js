@@ -41,17 +41,19 @@ export default async function handler(req, res) {
   }
   if (req.query?.rc62 !== undefined) {
     // Fail closed: never fall through to RC51 analytics or production conversion storage.
-    const token=process.env.VERCEL_OIDC_TOKEN;
+    const token=req.headers['x-vercel-oidc-token'] || process.env.VERCEL_OIDC_TOKEN;
     const sha=process.env.VERCEL_GIT_COMMIT_SHA;
     if (req.query.rc62!=='1'||process.env.VERCEL_ENV!=='preview'||process.env.VERCEL_GIT_COMMIT_REF!=='codex/rc62-e2e'||
-        !token||!(/^[0-9a-f]{40}$/.test(sha||''))||data.page_type!=='home'||data.page_path!=='/')return res.status(403).end();
-    const body=JSON.stringify({site:fields.site,device:data.device_context,placement:data.cta_location,sha,kind:req.rc62Build===true?'build':'hosted'});
+        !(/^[0-9a-f]{40}$/.test(sha||''))||data.page_type!=='home'||data.page_path!=='/')return res.status(403).end();
+    if(typeof token!=='string'||!token)return res.status(424).end();
+    const body=JSON.stringify({site:fields.site,device:data.device_context,placement:data.cta_location,sha,kind:'hosted'});
     try{
       const r=await fetch('https://amphon-rc53-preview.amphon-ai-ops-sandbox.workers.dev/v1/verify',{
         method:'POST',redirect:'error',signal:AbortSignal.timeout(9000),
         headers:{authorization:'Bearer '+token,'content-type':'application/json'},body
       });
       if(r.status===204){res.setHeader('X-RC62','stored');return res.status(204).end()}
+      if(r.status===401)return res.status(502).end();
     }catch{}
     return res.status(503).end();
   }

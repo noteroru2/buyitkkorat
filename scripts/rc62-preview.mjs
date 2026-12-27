@@ -8,7 +8,7 @@ async function test(){
  const tag=home.match(/<script\b[^>]*src=["']\/rc51-line\.js["'][^>]*>/i)?.[0];
  if(!tag||!tag.includes(site))throw Error('RC62 missing tracker');
  const links=Array.from(home.matchAll(/<a\s[^>]*href=["']https:\/\/(?:line\.me|lin\.ee)\/[^"']*["'][^>]*>[\s\S]*?<\/a>/gi),m=>m[0]);
- const hero=links.find(l=>/hero/i.test(l.split('>')[0]))||links.find(l=>/ส่งรูปเช็กราคา|แจ้งรุ่นและถ่ายรูป|ส่งรูปกล้องทาง LINE|เช็กราคาฟรีทาง LINE/.test(l));
+ const hero=links.find(l=>/ส่งรูปเช็กราคาทาง LINE|แจ้งรุ่นและถ่ายรูป|ส่งรูปกล้องทาง LINE|เช็กราคาฟรีทาง LINE/.test(l))||links.find(l=>/hero/i.test(l.split('>')[0]));
  if(!hero)throw Error('RC62 missing LINE CTA');
  const html=`<!doctype html><html lang="th"><meta charset="UTF-8"><meta name="robots" content="noindex,nofollow"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; connect-src 'self'; style-src 'unsafe-inline'; frame-src 'self'; base-uri 'none'; form-action 'none'"><title>RC62 • ${site}</title>
  <style>body{font:18px/1.65 sans-serif;color:#144047;max-width:680px;margin:8vh auto;padding:20px}a{display:block;padding:18px;border-radius:12px;background:#006b47;color:white}svg,img{display:none}button{padding:14px}output{display:block;margin-top:24px}</style>

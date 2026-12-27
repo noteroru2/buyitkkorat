@@ -7,6 +7,7 @@ async function test(){
  const home=readFileSync('dist/index.html','utf8');
  const tag=home.match(/<script\b[^>]*src=["']\/rc51-line\.js["'][^>]*>/i)?.[0];
  if(!tag||!tag.includes(site))throw Error('RC62 missing tracker');
+ if(!tag.includes('data-page="/"'))throw Error('RC62 homepage must be tracked as /');
  const links=Array.from(home.matchAll(/<a\s[^>]*href=["']https:\/\/(?:line\.me|lin\.ee)\/[^"']*["'][^>]*>[\s\S]*?<\/a>/gi),m=>m[0]);
  const hero=links.find(l=>/ส่งรูปเช็กราคาทาง LINE|แจ้งรุ่นและถ่ายรูป|ส่งรูปกล้องทาง LINE|เช็กราคาฟรีทาง LINE/.test(l))||links.find(l=>/hero/i.test(l.split('>')[0]));
  if(!hero)throw Error('RC62 missing LINE CTA');

@@ -43,8 +43,10 @@ export default async function handler(req, res) {
     // Fail closed: never fall through to RC51 analytics or production conversion storage.
     const token=req.headers['x-vercel-oidc-token'] || process.env.VERCEL_OIDC_TOKEN;
     const sha=process.env.VERCEL_GIT_COMMIT_SHA;
-    if (req.query.rc62!=='1'||process.env.VERCEL_ENV!=='preview'||process.env.VERCEL_GIT_COMMIT_REF!=='codex/rc62-e2e'||
-        !(/^[0-9a-f]{40}$/.test(sha||''))||data.page_type!=='home'||data.page_path!=='/')return res.status(403).end();
+    if(process.env.VERCEL_ENV!=='preview'||process.env.VERCEL_GIT_COMMIT_REF!=='codex/rc62-e2e')return res.status(403).end();
+    if(req.query.rc62!=='1')return res.status(400).end();
+    if(!(/^[0-9a-f]{40}$/.test(sha||'')))return res.status(503).end();
+    if(data.page_type!=='home'||data.page_path!=='/')return res.status(422).end();
     if(typeof token!=='string'||!token)return res.status(424).end();
     const body=JSON.stringify({site:fields.site,device:data.device_context,placement:data.cta_location,sha,kind:'hosted'});
     try{

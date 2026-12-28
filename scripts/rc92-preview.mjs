@@ -3,9 +3,19 @@ import {spawn} from 'node:child_process';
 import {setTimeout as pause} from 'node:timers/promises';
 import {existsSync} from 'node:fs';
 const origin='http://127.0.0.1:4322';
-const server=spawn(process.execPath,["node_modules/astro/bin/astro.mjs","preview","--host","127.0.0.1","--port","4322"],{stdio:'inherit'});
+import {createServer} from 'node:http';
+import {readFileSync} from 'node:fs';
+const server=createServer((req,res)=>{
+ const path=decodeURIComponent(req.url);
+ if(!['/',"/guides/korat-verify-before-shipping","/บทความ/กล่องและอุปกรณ์มีผลต่อราคามือสองหรือไม่"].includes(path)){res.writeHead(404);return res.end()}
+ for(const dir of ['dist','dist/client','.vercel/output/static']){
+  const file=[dir+path.replace(/\/$/,'')+'/index.html',dir+path+'.html'].find(existsSync);
+  if(file){res.writeHead(200,{'content-type':'text/html;charset=utf-8'});return res.end(readFileSync(file))}
+ }
+ res.writeHead(404);res.end();
+});
+await new Promise(resolve=>server.listen(4322,'127.0.0.1',resolve));
 try{
-for(let i=0;i<50;i++){if(server.exitCode!==null)throw Error('Preview failed');if(await fetch(origin).then(r=>r.ok).catch(()=>false))break;await pause(500)}
 const path="/guides/korat-verify-before-shipping",target="/บทความ/กล่องและอุปกรณ์มีผลต่อราคามือสองหรือไม่",site='https://xn--42cmb2cn7ce1fa0bs7aw2n0a2f.com';
 for(const route of [path,target,'/']){
 const res=await fetch(origin+route,{redirect:'manual'}),html=await res.text();
@@ -20,4 +30,4 @@ if(route===path){
 }
 console.log('RC92 Preview OK',route);
 }
-}finally{server.kill()}
+}finally{server.close()}

@@ -30,6 +30,13 @@ p{margin:.6em 0 1em}small{color:#536370}article p:first-of-type{padding-bottom:2
 .guide-check ul{list-style:disc;padding-inline-start:1.4em}
 .guide-check details{margin:1em 0;background:#f0f6f5;padding:14px;border-radius:10px;color:#123633}
 .guide-check summary{cursor:pointer;font-weight:650}
+
+.contact94{box-sizing:border-box;max-width:720px;margin:1.5rem auto 2rem;padding:clamp(16px,4vw,28px);background:#eaf6ee;color:#113c31;border:1px solid #bbdbcb;border-radius:16px;text-align:left;overflow-wrap:anywhere;line-height:1.65}
+.contact94 strong{font-size:1.21rem;color:#113c31}
+.contact94 p{margin:.55em 0 1em;color:#244a40;font-size:1rem}
+.contact94 a{display:inline-block;box-sizing:border-box;max-width:100%;padding:12px 20px;border-radius:10px;background:#096441;color:white;font-weight:700;text-decoration:none}
+.contact94 a:hover{background:#084e36}
+.contact94 a:focus-visible{outline:3px solid #195da7;outline-offset:4px}
 </style>
 </head>
 <body>
@@ -60,7 +67,37 @@ p{margin:.6em 0 1em}small{color:#536370}article p:first-of-type{padding-bottom:2
 <p>อ่านต่อ • <a href="/บทความ/กล่องและอุปกรณ์มีผลต่อราคามือสองหรือไม่">กล่องและอุปกรณ์มีผลต่อราคาหรือไม่</a></p>
 </section>
 </div>
-</article></main>
+</article>
+<aside class="contact94" aria-label="ติดต่อร้านทาง LINE">
+  <strong>ก่อนส่งมือถือจากโคราช</strong>
+  <p>แจ้งรุ่น ความจุ และตำหนิ แล้วถามวิธีส่งและเงื่อนไขคืนเครื่องก่อนตกลง</p>
+  <a href="https://line.me/R/ti/p/@buyhub" data-guide94="korat" data-host="xn--42cmb2cn7ce1fa0bs7aw2n0a2f.com" data-route="/guides/korat-verify-before-shipping" data-alternative="เช็กเงื่อนไขก่อนส่งทาง LINE" rel="noopener noreferrer">ถามวิธีส่งมือถือทาง LINE</a>
+</aside>
+<script is:inline>
+(()=>{
+ const link=document.querySelector('[data-guide94]');
+ if(!link||link.dataset.ready||location.origin!=='https://'+link.dataset.host||location.pathname!==link.dataset.route)return;
+ link.dataset.ready='1';
+ if(navigator.globalPrivacyControl||navigator.doNotTrack==='1'||!window.IntersectionObserver)return;
+ const variant=Math.random()<.5?'a':'b';
+ if(variant==='b')link.textContent=link.dataset.alternative;
+ let source='unknown';
+ try{const h=new URL(document.referrer).hostname;source=/^(www\.)?google\.(com|co\.th)$/.test(h)?'google':h===location.hostname?'internal':'other'}catch{}
+ let seen=false,clicked=false;
+ function send(event){
+  const body=JSON.stringify({site:link.dataset.guide94,variant,source,event});
+  fetch('https://amphon-rc53-production.amphon-ai-ops-sandbox.workers.dev/v1/guide94',{method:'POST',credentials:'omit',referrerPolicy:'no-referrer',redirect:'error',headers:{'content-type':'text/plain'},body,keepalive:true}).catch(()=>{});
+ }
+ function show(){
+  if(!seen&&document.visibilityState==='visible'){seen=true;send('view');observer.disconnect()}
+ }
+ const observer=new IntersectionObserver(entries=>{if(entries.some(e=>e.intersectionRatio>=.5))show()},{threshold:.5});
+ observer.observe(link);
+ document.addEventListener('visibilitychange',()=>{if(!seen&&document.visibilityState==='visible'){observer.disconnect();observer.observe(link)}});
+ link.addEventListener('click',e=>{if(!e.isTrusted||clicked)return;show();if(seen){clicked=true;send('click')}});
+})();
+</script>
+</main>
 <footer><a href="/">← กลับหน้าแรก รับซื้อไอทีโคราช.com</a></footer>
 </body>
 </html>

@@ -60,6 +60,34 @@ p{margin:.6em 0 1em}small{color:#536370}article p:first-of-type{padding-bottom:2
 <p>อ่านต่อ • <a href="/บทความ/กล่องและอุปกรณ์มีผลต่อราคามือสองหรือไม่">กล่องและอุปกรณ์มีผลต่อราคาหรือไม่</a></p>
 </section>
 </div>
+<p><a id="guide-line95" href="https://line.me/R/ti/p/@buyhub" rel="noopener noreferrer" style="display:inline-block;padding:12px 18px;background:#086447;color:white;border-radius:10px;font-weight:700">ถามเรื่องส่งมือถือจากโคราช ทาง LINE</a></p>
+<script is:inline>
+(() => {
+  const button = document.getElementById('guide-line95');
+  if (!button || button.dataset.ready || location.origin !== 'https://xn--42cmb2cn7ce1fa0bs7aw2n0a2f.com' ||
+      location.pathname !== '/guides/korat-verify-before-shipping' || navigator.globalPrivacyControl || navigator.doNotTrack === '1') return;
+  button.dataset.ready = '1';
+  const send = event => {
+    fetch('https://amphon-rc53-production.amphon-ai-ops-sandbox.workers.dev/v1/guide95/korat', {
+      method: 'POST', credentials: 'omit', keepalive: true, redirect: 'error',
+      referrerPolicy: 'no-referrer', body: event + (matchMedia('(max-width: 767px)').matches ? ':small' : ':large')
+    }).catch(() => {});
+  };
+  let seen = false, clicked = false;
+  const view = () => {
+    if (!seen && document.visibilityState === 'visible') {
+      seen = true;
+      document.removeEventListener('visibilitychange', view);
+      send('view');
+    }
+  };
+  document.addEventListener('visibilitychange', view);
+  view();
+  button.addEventListener('click', e => {
+    if (e.isTrusted && !clicked) { clicked = true; view(); send('line'); }
+  });
+})();
+</script>
 </article></main>
 <footer><a href="/">← กลับหน้าแรก รับซื้อไอทีโคราช.com</a></footer>
 </body>

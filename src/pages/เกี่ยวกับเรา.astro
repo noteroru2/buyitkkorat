@@ -29,26 +29,28 @@ const schema = buildGraph([
     url,
     name: "เกี่ยวกับร้านอำพล เทรดดิ้ง (WINNER IT)",
     description,
-    dateModified: "2026-08-05",
+    dateModified: "2026-12-29",
   }),
   breadcrumbSchema(breadcrumbs),
 ]);
 ---
 
 <TrustPageLayout
-  title="เกี่ยวกับเรา | ร้านอำพล เทรดดิ้ง · WINNER IT"
+  title="ร้านอำพล เทรดดิ้ง (WINNER IT) อยู่ที่ไหน ติดต่ออย่างไร"
   description={description}
   h1="เกี่ยวกับร้านอำพล เทรดดิ้ง"
   breadcrumbs={breadcrumbs}
   canonical="/เกี่ยวกับเรา"
   schema={schema}
-  updatedDate={new Date("2026-08-05")}
+  updatedDate={new Date("2026-12-29")}
 >
   <p>
     <strong>{STORE_LOCATION.tradeName}</strong> ดำเนินงานภายใต้แบรนด์
     <strong>{SITE.brand}</strong> โดย {SITE.legalName}
     ให้บริการรับซื้อสินค้าไอทีมือสองจากบุคคลทั่วไป ร้านค้า สำนักงาน บริษัท และหน่วยงาน
   </p>
+
+  <p>หากอยู่โคราชและต้องการขายอุปกรณ์ไอที ให้ส่งรุ่น รูปตำหนิ และอำเภอที่สะดวกก่อนเดินทาง หน้าร้านอยู่ที่{STORE_LOCATION.province} หากต้องการนัดรับในนครราชสีมา ให้รอยืนยันสถานที่และเวลาจากร้านก่อน</p>
 
   <h2>ประเภทสินค้าที่รับประเมิน</h2>
   <p>
